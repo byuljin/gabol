@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1115" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>가볼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F6F7F9;--card:#FFFFFF;--card2:#F6F7F9;--panel:#FFFFFF;--text:#1A1D24;--muted:#5F6368;
+  --seg:#E9EBEF;--chip-border:#D0D4DA;--chip-text:#3C4043;--gray-badge:#E9EBEF;--line:#E9EBEF;
+  --active-bg:#1A1D24;--active-fg:#FFFFFF;--shadow:0 1px 3px rgba(0,0,0,.08);
+  --sun:#D93025;--sat:#1A73E8;--dim:#B0B5BC;--warn:#B06000;
+  --red:#C62828;--orange:#F59E0B;--orange-fg:#1A1D24;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0F1115;--card:#1A1D24;--card2:#1F232B;--panel:#161920;--text:#E8EAED;--muted:#9AA0A6;
+    --seg:#1A1D24;--chip-border:#3A3F4A;--chip-text:#C9CDD3;--gray-badge:#2A2E37;--line:#2A2E37;
+    --active-bg:#E8EAED;--active-fg:#0F1115;--shadow:none;
+    --sun:#EF9A9A;--sat:#90CAF9;--dim:#5F6368;--warn:#FFB74D;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.top{padding:24px 20px 12px;display:flex;flex-direction:column;gap:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.head small{font-size:13px;color:var(--muted)}
+.head h1{margin:4px 0 0;font-size:24px;font-weight:700}
+.head-right{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--seg);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:none;background:none;padding:8px 14px;border-radius:9px;color:var(--chip-text);font-size:13px;font-weight:500;min-height:36px}
+.seg button.on{background:var(--active-bg);color:var(--active-fg);font-weight:700}
+.icon-btn{width:44px;height:44px;border:none;border-radius:12px;background:var(--seg);color:var(--text);display:flex;align-items:center;justify-content:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tile span{font-size:12px;color:var(--muted)}
+.tile b{font-size:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:none;padding:9px 14px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);color:var(--chip-text);font-size:13px;min-height:38px}
+.chip.on{background:var(--active-bg);color:var(--active-fg);font-weight:700}
+.list{padding:4px 20px 28px;display:flex;flex-direction:column;gap:10px}
+.card{width:100%;text-align:left;border:none;background:var(--card);box-shadow:var(--shadow);color:var(--text);border-radius:16px;padding:14px;display:flex;gap:14px;align-items:center}
+.card.dim{opacity:.5}
+.badge{flex:none;width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.2;font-size:15px}
+.badge.sm{font-size:12px}
+.lv-red{background:var(--red);color:#fff}
+.lv-orange{background:var(--orange);color:var(--orange-fg)}
+.lv-gray{background:var(--gray-badge);color:var(--text)}
+.lv-ended{background:var(--gray-badge);color:var(--muted)}
+.card-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tagrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cat{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;color:#fff}
+.type{padding:2px 8px;border-radius:6px;font-size:11px;color:var(--chip-text);border:1px solid var(--chip-border);display:inline-flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;border-radius:3px;display:inline-block;flex:none}
+.name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+/* calendar */
+.monthbar{padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.monthbar b{font-size:18px}
+.grid{padding:14px 16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}
+.wd{text-align:center;font-size:12px;color:var(--muted);padding-bottom:6px}
+.day{border:none;background:none;color:var(--text);height:54px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0}
+.day .n{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.day.out .n{color:var(--dim);font-weight:400}
+.day.sun .n{color:var(--sun)}.day.sat .n{color:var(--sat)}
+.day.today .n{box-shadow:inset 0 0 0 1.5px var(--muted)}
+.day.sel .n{background:var(--active-bg);color:var(--active-fg);font-weight:700;box-shadow:none}
+.dots{display:flex;gap:3px;height:6px}
+.ring{width:6px;height:6px;border-radius:3px;border:1.5px solid #FF7043}
+.panel{margin-top:12px;flex:1;background:var(--panel);border-radius:22px 22px 0 0;padding:18px 20px 28px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center}
+.panel-head b{font-size:15px}.panel-head span{font-size:12px;color:var(--muted)}
+.mini{width:100%;border:none;text-align:left;color:var(--text);background:var(--card2);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.mini .bar{width:4px;align-self:stretch;border-radius:2px}
+.mini .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mini .pill{font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;flex:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding-top:4px;font-size:11px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+/* detail */
+.detail{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:10}
+.detail-in{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.d-top{padding:16px 12px 0}
+.d-main{flex:1;padding:4px 20px 0;display:flex;flex-direction:column;gap:18px}
+.d-main h2{margin:0;font-size:24px;line-height:1.3}
+.d-badges{display:flex;gap:8px;flex-wrap:wrap}
+.d-badges span{padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700}
+.info{background:var(--card);box-shadow:var(--shadow);border-radius:16px;padding:4px 16px}
+.info div{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.info div:last-child{border-bottom:none}
+.info div span:first-child{width:72px;flex:none;color:var(--muted)}
+.warn{color:var(--warn)}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec > span{font-size:13px;color:var(--muted)}
+.sec p{margin:0;font-size:14px;line-height:1.6}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--seg);color:var(--chip-text)}
+.status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.status-grid button{height:44px;border-radius:12px;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--chip-text)}
+.status-grid button.on{border:none;font-weight:700}
+.d-actions{position:sticky;bottom:0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px;background:var(--bg)}
+.d-actions a,.d-actions span{flex:1;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.btn-line{border:1px solid var(--chip-border)}
+.btn-fill{background:var(--active-bg);color:var(--active-fg)}
+.btn-off{border:1px dashed var(--chip-border);color:var(--muted);font-weight:500!important}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--active-bg);color:var(--active-fg);padding:10px 16px;border-radius:12px;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+// ▼ Apps Script 웹앱 배포 URL을 여기에 붙여 넣으세요
+const API_URL = 'https://script.google.com/macros/s/AKfycbxXhpfGRGnU74qWtf1w1GYdCVR10nL_mQK95UNRGK4xIBYbM-NgeIRqEmxCvWKGtRTYSg/exec';
+
+const CATS = {
+  '공예·핸드메이드':'#C2185B','디자인·제작':'#8E24AA','AI·디지털 기술':'#1565C0','영상·음악·콘텐츠':'#D84315',
+  '창업·온라인 판매':'#2E7D32','커피·차·식음료':'#6D4C41','부동산·건축':'#546E7A','인테리어·리빙':'#00796B','한복':'#8D6E00'
+};
+const TYPES = {
+  '박람회·페어·엑스포':'#5C6BC0','전시회':'#00ACC1','컨퍼런스·포럼':'#78909C','강연·세미나':'#FFB300',
+  '체험·워크숍':'#7CB342','교육·강좌':'#7E57C2','설명회·상담회':'#EC407A'
+};
+const STATUS = {
+  '미정':['#3A3F4A','#E8EAED'],'관심 있음':['#FBC02D','#3E2723'],'신청 완료':['#2E7D32','#FFFFFF'],
+  '방문 예정':['#1565C0','#FFFFFF'],'다녀옴':['#616161','#FFFFFF'],'제외':['#BDBDBD','#212121']
+};
+const WD = '일월화수목금토';
+const S = { events: [], view: 'list', cat: '전체', showPast: false, month: null, sel: null, detail: null, loading: true, error: '' };
+
+const $app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+const parseD = (s) => { const m = String(s||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; };
+const days = (a, b) => Math.round((a - b) / 864e5);
+const key = (d) => d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+const fmt = (d) => (d.getMonth()+1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ')';
+const isUrl = (u) => /^https?:\/\//.test(u || '');
+const lv = (n) => n <= 7 ? 'red' : n <= 30 ? 'orange' : 'gray';
+
+function enrich(e) {
+  const s = parseD(e.start), en = parseD(e.end) || s, dl = parseD(e.deadline);
+  e._s = s; e._e = en; e._dl = dl;
+  if (!s) { e._dd = { label: '-', lv: 'gray' }; e._ended = false; }
+  else if (en < today) { e._dd = { label: '종료', lv: 'ended' }; e._ended = true; }
+  else if (+en === +today) { e._dd = { label: '오늘 종료', lv: 'red', sm: true }; }
+  else if (s <= today) { e._dd = { label: '진행 중', lv: 'red', sm: true }; }
+  else { const n = days(s, today); e._dd = { label: 'D-' + n, lv: lv(n) }; }
+  if (dl) { const n = days(dl, today); e._dl_n = n; e._dlInfo = n < 0 ? { label: '마감', lv: 'ended' } : n === 0 ? { label: '오늘 마감', lv: 'red' } : { label: 'D-' + n, lv: lv(n) }; }
+  e._range = s ? (+en === +s ? fmt(s) : fmt(s) + '~' + fmt(en)) : '날짜 미확인';
+  e._dim = e.status === '제외' || e.status === '다녀옴';
+  return e;
+}
+
+async function load(silent) {
+  if (!silent) { S.loading = true; render(); }
+  try {
+    
+    const r = await fetch(API_URL + '?action=list', { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '불러오기 실패');
+    S.events = j.events.map(enrich); S.error = '';
+    try { localStorage.setItem('ev-cache', JSON.stringify(j.events)); } catch (e) {}
+  } catch (err) {
+    S.error = err.message || '불러오기 실패';
+  }
+  S.loading = false; render();
+}
+
+function filtered() {
+  return S.events.filter((e) => (S.cat === '전체' || e.category === S.cat) && (S.showPast || !e._ended))
+    .sort((a, b) => (a._ended - b._ended) || ((a._s || 9e15) - (b._s || 9e15)));
+}
+
+function catChip(e) { return e.category ? `<span class="cat" style="background:${CATS[e.category] || '#546E7A'}">${esc(e.category)}</span>` : ''; }
+function typeChip(e, full) {
+  if (!e.type) return '';
+  const short = full ? e.type : e.type.split('·')[0];
+  return `<span class="type"><i class="dot" style="background:${TYPES[e.type] || '#9AA0A6'}"></i>${esc(short)}</span>`;
+}
+function statusPill(e) {
+  if (!e.status || e.status === '미정') return '';
+  const c = STATUS[e.status]; return c ? `<span class="st" style="background:${c[0]};color:${c[1]}">${esc(e.status)}</span>` : '';
+}
+
+function header() {
+  const d = new Date();
+  return `<div class="head">
+    <div><small>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</small><h1>가볼</h1></div>
+    <div class="head-right">
+      <div class="seg" role="tablist">
+        <button class="${S.view==='list'?'on':''}" data-act="view" data-v="list" role="tab" aria-selected="${S.view==='list'}">목록</button>
+        <button class="${S.view==='cal'?'on':''}" data-act="view" data-v="cal" role="tab" aria-selected="${S.view==='cal'}">달력</button>
+      </div>
+      <button class="icon-btn" data-act="reload" aria-label="새로고침"><svg class="${S.loading?'spin':''}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    </div>
+  </div>`;
+}
+
+function chipsRow() {
+  const present = Object.keys(CATS).filter((c) => S.events.some((e) => e.category === c));
+  const cats = ['전체', ...present];
+  return `<div class="chips">${cats.map((c) => `<button class="chip ${S.cat===c?'on':''}" data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}
+    <button class="chip ${S.showPast?'on':''}" data-act="past">지난 행사</button></div>`;
+}
+
+function renderList() {
+  const live = S.events.filter((e) => !e._ended);
+  const week = live.filter((e) => e._s && days(e._s, today) <= 6).length;
+  const due = S.events.filter((e) => e._dl && e._dl_n >= 0 && e._dl_n <= 7).length;
+  const done = S.events.filter((e) => e.status === '신청 완료').length;
+  const list = filtered();
+  return `<div class="top">${header()}
+    <div class="tiles">
+      <div class="tile"><span>이번 주</span><b>${week}</b></div>
+      <div class="tile"><span>7일 내 마감</span><b>${due}</b></div>
+      <div class="tile"><span>신청 완료</span><b>${done}</b></div>
+    </div>${chipsRow()}</div>
+    <div class="list">${list.length ? list.map((e) => `
+      <button class="card ${e._dim?'dim':''}" data-act="open" data-row="${e.row}">
+        <div class="badge lv-${e._dd.lv} ${e._dd.sm?'sm':''}">${esc(e._dd.label)}</div>
+        <div class="card-body">
+          <div class="tagrow">${catChip(e)}${typeChip(e)}${statusPill(e)}</div>
+          <span class="name">${esc(e.name)}</span>
+          <span class="meta">${esc([e._range, e.place, e.fee].filter(Boolean).join(' · '))}</span>
+        </div>
+      </button>`).join('') : `<div class="empty">${S.loading ? '불러오는 중…' : S.error ? esc(S.error) : '표시할 행사가 없어요.'}</div>`}
+    </div>`;
+}
+
+function renderCal() {
+  if (!S.month) {
+    const first = S.events.filter((e) => !e._ended && e._s).sort((a, b) => a._s - b._s)[0];
+    const base = first && first._s > today ? first._s : today;
+    S.month = new Date(base.getFullYear(), base.getMonth(), 1);
+    S.sel = key(base);
+  }
+  const y = S.month.getFullYear(), m = S.month.getMonth();
+  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  const evs = S.events.filter((e) => S.cat === '전체' || e.category === S.cat);
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const on = evs.filter((e) => e._s && d >= e._s && d <= e._e);
+    const colors = [...new Set(on.map((e) => CATS[e.category] || '#546E7A'))].slice(0, 3);
+    const dl = evs.some((e) => e._dl && +e._dl === +d);
+    const cls = ['day', d.getMonth() !== m ? 'out' : '', d.getDay() === 0 ? 'sun' : '', d.getDay() === 6 ? 'sat' : '', +d === +today ? 'today' : '', S.sel === key(d) ? 'sel' : ''].join(' ');
+    cells.push(`<button class="${cls}" data-act="sel" data-v="${key(d)}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일${on.length ? ', 행사 ' + on.length + '개' : ''}">
+      <span class="n">${d.getDate()}</span><span class="dots">${colors.map((c) => `<i class="dot" style="background:${c}"></i>`).join('')}${dl ? '<i class="ring"></i>' : ''}</span></button>`);
+  }
+  const [sy, sm, sd] = S.sel.split('-').map(Number), selD = new Date(sy, sm - 1, sd);
+  const dayEvs = evs.filter((e) => e._s && selD >= e._s && selD <= e._e);
+  const dlEvs = evs.filter((e) => e._dl && +e._dl === +selD && !dayEvs.includes(e));
+  const mini = (e, isDl) => `<button class="mini" data-act="open" data-row="${e.row}">
+      <span class="bar" style="background:${CATS[e.category] || '#546E7A'}"></span>
+      <span class="body"><span class="name" style="font-size:14px">${esc(e.name)}</span><span class="meta">${isDl ? '신청 마감일 · ' + esc(e.deadline) : esc([e._range, e.place, e.fee].filter(Boolean).join(' · '))}</span></span>
+      <span class="pill lv-${isDl ? 'orange' : e._dd.lv}">${isDl ? '마감' : esc(e._dd.label)}</span></button>`;
+  const usedCats = [...new Set(evs.map((e) => e.category).filter(Boolean))];
+  return `<div class="top">${header()}${chipsRow()}</div>
+    <div class="monthbar">
+      <button class="icon-btn" data-act="month" data-v="-1" aria-label="이전 달"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <b>${y}년 ${m+1}월</b>
+      <button class="icon-btn" data-act="month" data-v="1" aria-label="다음 달"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="grid">${[...WD].map((w, i) => `<span class="wd" style="${i===0?'color:var(--sun)':i===6?'color:var(--sat)':''}">${w}</span>`).join('')}${cells.join('')}</div>
+    <div class="panel">
+      <div class="panel-head"><b>${sm}월 ${sd}일 ${WD[selD.getDay()]}요일</b><span>${dayEvs.length ? '행사 ' + dayEvs.length + '개' : ''}</span></div>
+      ${dayEvs.map((e) => mini(e)).join('')}${dlEvs.map((e) => mini(e, true)).join('')}
+      ${!dayEvs.length && !dlEvs.length ? '<div class="empty" style="padding:16px">이날은 행사가 없어요.</div>' : ''}
+      <div class="legend">${usedCats.map((c) => `<span><i class="dot" style="background:${CATS[c] || '#546E7A'}"></i>${esc(c)}</span>`).join('')}<span><i class="ring"></i>신청 마감일</span></div>
+    </div>`;
+}
+
+function renderDetail(e) {
+  const badges = [`<span class="lv-${e._dd.lv}">${e._dd.label.startsWith('D-') ? '개막 ' : ''}${esc(e._dd.label)}</span>`];
+  if (e._dlInfo) badges.push(`<span class="lv-${e._dlInfo.lv}">사전등록 마감 ${esc(e._dlInfo.label)}</span>`);
+  const row = (k, v) => `<div><span>${k}</span><span class="${v ? '' : 'warn'}">${v ? esc(v) : '확인 필요'}</span></div>`;
+  const tags = (e.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+  return `<div class="detail" role="dialog" aria-modal="true" aria-label="${esc(e.name)}"><div class="detail-in">
+    <div class="d-top"><button class="icon-btn" style="background:none" data-act="close" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button></div>
+    <div class="d-main">
+      <div class="sec" style="gap:10px"><div class="tagrow">${catChip(e)}${typeChip(e, true)}</div><h2>${esc(e.name)}</h2><div class="d-badges">${badges.join('')}</div></div>
+      <div class="info">${row('날짜', e._s ? e._range : '')}${row('장소', e.place)}${row('주최처', e.host)}${row('관람료', e.fee)}${row('사전등록', e.deadline)}</div>
+      ${e.reason ? `<div class="sec"><span>추천 이유</span><p>${esc(e.reason)}</p></div>` : ''}
+      ${tags.length ? `<div class="sec"><span>태그</span><div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}
+      <div class="sec"><span>내 관심 상태</span><div class="status-grid">${Object.keys(STATUS).map((s) => {
+        const on = (e.status || '미정') === s;
+        return `<button class="${on ? 'on' : ''}" ${on ? `style="background:${STATUS[s][0]};color:${STATUS[s][1]}"` : ''} data-act="status" data-v="${s}" aria-pressed="${on}">${s}</button>`;
+      }).join('')}</div></div>
+      ${e.checkStatus ? `<div class="sec"><span>확인 상태</span><p style="color:var(--muted)">${esc(e.checkStatus)}${e.checkedAt ? ' · ' + esc(e.checkedAt) + ' 확인' : ''}</p></div>` : ''}
+    </div>
+    <div class="d-actions">
+      ${isUrl(e.officialUrl) ? `<a class="btn-line" href="${esc(e.officialUrl)}" target="_blank" rel="noopener">공식 안내</a>` : '<span class="btn-off">공식 안내 없음</span>'}
+      ${isUrl(e.applyUrl) ? `<a class="btn-fill" href="${esc(e.applyUrl)}" target="_blank" rel="noopener">신청·예매</a>` : '<span class="btn-off">신청 링크 없음</span>'}
+    </div>
+  </div></div>`;
+}
+
+function render() {
+  const main = S.view === 'list' ? renderList() : renderCal();
+  const d = S.detail && S.events.find((e) => e.row === S.detail);
+  $app.innerHTML = main + (d ? renderDetail(d) : '');
+  document.body.style.overflow = d ? 'hidden' : '';
+}
+
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+
+async function setStatus(e, status) {
+  const prev = e.status; e.status = status; enrich(e); render();
+  try {
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'setStatus', row: e.row, name: e.name, status }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    if (j.row && j.row !== e.row) { if (S.detail === e.row) S.detail = j.row; e.row = j.row; }
+    toast('시트에 저장했어요');
+  } catch (err) {
+    e.status = prev; enrich(e); render(); toast('저장하지 못했어요. 다시 눌러 주세요');
+  }
+}
+
+function openDetail(row) { S.detail = row; history.pushState({ d: row }, ''); render(); }
+function closeDetail() { if (history.state && history.state.d) history.back(); else { S.detail = null; render(); } }
+window.addEventListener('popstate', () => { S.detail = history.state && history.state.d || null; render(); });
+
+$app.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act === 'view') { S.view = v; render(); }
+  else if (act === 'cat') { S.cat = v; render(); }
+  else if (act === 'past') { S.showPast = !S.showPast; render(); }
+  else if (act === 'reload') load();
+  else if (act === 'open') openDetail(+b.dataset.row);
+  else if (act === 'close') closeDetail();
+  else if (act === 'sel') { S.sel = v; const [y, m] = v.split('-').map(Number); if (m - 1 !== S.month.getMonth()) S.month = new Date(y, m - 1, 1); render(); }
+  else if (act === 'month') { S.month = new Date(S.month.getFullYear(), S.month.getMonth() + (+v), 1); S.sel = key(S.month); render(); }
+  else if (act === 'status') { const e = S.events.find((x) => x.row === S.detail); if (e && e.status !== v) setStatus(e, v); }
+});
+
+try { const c = JSON.parse(localStorage.getItem('ev-cache') || 'null'); if (c) { S.events = c.map(enrich); S.loading = false; } } catch (e) {}
+render();
+load(S.events.length > 0);
+</script>
+</body>
+</html>
