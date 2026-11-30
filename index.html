@@ -121,6 +121,8 @@ a{color:inherit;text-decoration:none}
 :root{--bg:#f4f5ef;--card:#fff;--card2:#f4f5ef;--panel:#fff;--text:#192b24;--muted:#56665e;--seg:#e4ebe4;--chip-border:#c8d4ca;--chip-text:#34473d;--active-bg:#225b43;--active-fg:#fff;--line:#dce4dc;--shadow:0 2px 8px #173b2410}
 @media(prefers-color-scheme:dark){:root{--bg:#111a16;--card:#1c2922;--card2:#23342a;--panel:#1c2922;--text:#f0f5ef;--muted:#b1c2b6;--seg:#293c30;--chip-border:#47604e;--chip-text:#e0eae0;--active-bg:#b9e3c5;--active-fg:#142b1e;--line:#35483b;--shadow:none}}
 .app,.detail-in{max-width:820px}.top{padding:24px 16px 12px;gap:14px}.head h1{font-size:32px;letter-spacing:-1.5px}.tiles{gap:8px}.tile{border:1px solid var(--line);border-radius:14px;box-shadow:none}.tile b{font-size:26px}.filters{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:16px}.filter-head,.filter-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.filter-head b{font-size:17px}.reset{border:0;background:none;color:var(--muted);font-size:13px;padding:8px}.filter-label{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:baseline;gap:8px}.filter-label small{font-size:11px;color:var(--muted);font-weight:400}.chips{margin:0;padding:0;flex-wrap:wrap;overflow:visible;gap:6px}.chip{border:1px solid var(--chip-border);box-shadow:none;border-radius:9px;font-size:13px;min-height:40px;padding:8px 11px;background:var(--card)}.chip.on{border-color:var(--active-bg)}.filter-foot{border-top:1px solid var(--line);padding-top:12px;font-size:14px}.list{padding:2px 16px 28px;gap:10px}.card{border:1px solid var(--line);align-items:flex-start;padding:16px;box-shadow:none}.name{font-size:17px;white-space:normal;overflow-wrap:anywhere;line-height:1.45}.meta{font-size:13px;white-space:normal;line-height:1.5}.badge{width:55px;height:55px}.cat,.type,.st{font-size:12px}.card-body{gap:7px}.head-right{flex-shrink:0}button:focus-visible,a:focus-visible{outline:3px solid #ca943f;outline-offset:2px}
+/* Compact dropdown filters */
+.compact-filters{display:grid;gap:8px}.filter-toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filter-toggle{display:flex;align-items:center;gap:7px;min-height:46px;padding:10px 12px;border:1px solid var(--chip-border);border-radius:10px;background:var(--card);color:var(--text);font-size:13px;text-align:left}.filter-toggle strong{margin-left:auto;color:var(--active-bg);font-size:12px;white-space:nowrap}.filter-dropdown{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}.filter-options{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.filter-option{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left;min-height:42px;padding:8px 4px;border:0;background:transparent;color:var(--text);font-size:13px;font-weight:400;text-decoration:none}.filter-option span:last-child{min-width:14px;text-align:center}.filter-option.selected,.past-toggle.selected{color:var(--active-bg);font-weight:700}.filter-option.all{border-bottom:1px solid var(--line);font-weight:700}.filter-apply{border:0;border-radius:9px;background:var(--active-bg);color:var(--active-fg);font-weight:700;min-height:42px}.compact-filters .filter-foot{border:0;padding:0 2px;font-size:12px;color:var(--muted)}.filter-actions{display:flex;align-items:center;gap:6px}.past-toggle{border:0;background:none;color:var(--muted);padding:8px 2px;font-size:12px}.compact-filters .reset{font-size:12px;padding:8px 4px}
 </style>
 </head>
 <body>
@@ -143,7 +145,7 @@ const STATUS = {
   '방문 예정':['#1565C0','#FFFFFF'],'다녀옴':['#616161','#FFFFFF'],'제외':['#BDBDBD','#212121']
 };
 const WD = '일월화수목금토';
-const S = { events: [], view: 'list', cats: [], types: [], showPast: false, month: null, sel: null, detail: null, loading: true, error: '' };
+const S = { events: [], view: 'list', cats: null, types: null, filterOpen: '', draft: null, showPast: false, month: null, sel: null, detail: null, loading: true, error: '' };
 
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,7 +186,7 @@ async function load(silent) {
   S.loading = false; render();
 }
 
-function matches(e) { return (!S.cats.length || S.cats.includes(e.category)) && (!S.types.length || S.types.includes(e.type)); }
+function matches(e) { return (S.cats === null || S.cats.includes(e.category)) && (S.types === null || S.types.includes(e.type)); }
 function filtered() {
   return S.events.filter((e) => matches(e) && (S.showPast || !e._ended))
     .sort((a, b) => (a._ended - b._ended) || ((a._s || 9e15) - (b._s || 9e15)));
@@ -215,10 +217,16 @@ function header() {
   </div>`;
 }
 
+function filterOptions(k) {
+ const field=k==='cats'?'category':'type';
+ return [...new Set([...Object.keys(k==='cats'?CATS:TYPES),...S.events.map(e=>e[field]).filter(Boolean)])];
+}
 function chipsRow() {
- const group=(label, act, options, chosen)=>`<div class="filter-group"><div class="filter-label">${label}<small>복수 선택 가능</small></div><div class="chips">${['전체',...options].map(c=>{const on=c==='전체'?!chosen.length:chosen.includes(c);return `<button class="chip ${on?'on':''}" aria-pressed="${on}" data-act="${act}" data-v="${esc(c)}">${on?'✓ ':''}${esc(c)}</button>`}).join('')}</div></div>`;
- const options=(known,field)=>[...new Set([...Object.keys(known),...S.events.map(e=>e[field]).filter(Boolean)])];
- return `<section class="filters"><div class="filter-head"><b>행사 찾아보기</b><button class="reset" data-act="reset">초기화</button></div>${group('관심 분야','cat',options(CATS,'category'),S.cats)}${group('행사 유형','type',options(TYPES,'type'),S.types)}<div class="filter-foot"><span>검색 결과 <b>${filtered().length}</b>건</span><button class="chip ${S.showPast?'on':''}" aria-pressed="${S.showPast}" data-act="past">지난 행사 포함</button></div></section>`;
+ const group=(label,k)=>{const opts=filterOptions(k),chosen=S[k],open=S.filterOpen===k;
+ return `<button class="filter-toggle" data-act="filter-open" data-v="${k}" aria-expanded="${open}"><span>${label}</span><strong>${chosen===null||chosen.length===opts.length?'전체':chosen.length+'개 선택'}</strong><span aria-hidden="true">${open?'⌃':'⌄'}</span></button>`;};
+ const k=S.filterOpen, opts=k?filterOptions(k):[], chosen=S.draft||[], all=opts.every(x=>chosen.includes(x));
+ const panel=k?`<div class="filter-dropdown"><button class="filter-option all ${all?'selected':''}" data-act="filter-all" role="checkbox" aria-checked="${all?'true':chosen.length?'mixed':'false'}"><span>전체 선택</span><span>${all?'✓':chosen.length?'−':''}</span></button><div class="filter-options">${opts.map(x=>`<button class="filter-option ${chosen.includes(x)?'selected':''}" data-act="filter-item" data-v="${esc(x)}" role="checkbox" aria-checked="${chosen.includes(x)}"><span>${esc(x)}</span><span>${chosen.includes(x)?'✓':''}</span></button>`).join('')}</div><button class="filter-apply" data-act="filter-apply">선택 적용</button></div>`:'';
+ return `<section class="compact-filters"><div class="filter-toggles">${group('관심 분야','cats')}${group('행사 유형','types')}</div>${panel}<div class="filter-foot"><span>검색 결과 <b>${filtered().length}</b>건</span><div class="filter-actions"><button class="reset" data-act="reset">초기화</button><button class="past-toggle ${S.showPast?'selected':''}" aria-pressed="${S.showPast}" data-act="past">${S.showPast?'✓ ':''}지난 행사</button></div></div></section>`;
 }
 
 function renderList() {
@@ -345,8 +353,11 @@ $app.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, v = b.dataset.v;
   if (act === 'view') { S.view = v; render(); }
-  else if (act === 'cat' || act === 'type') { const k = act === 'cat' ? 'cats' : 'types'; S[k] = v === '전체' ? [] : S[k].includes(v) ? S[k].filter(x=>x!==v) : [...S[k],v]; render(); }
-  else if (act === 'reset') { S.cats=[]; S.types=[]; S.showPast=false; render(); }
+  else if (act === 'filter-open') { if(S.filterOpen===v){S.filterOpen='';S.draft=null;}else{S.filterOpen=v;S.draft=[...(S[v]===null?filterOptions(v):S[v])];} render(); }
+  else if (act === 'filter-all') { const opts=filterOptions(S.filterOpen); S.draft=opts.every(x=>S.draft.includes(x))?[]:opts; render(); }
+  else if (act === 'filter-item') { S.draft=S.draft.includes(v)?S.draft.filter(x=>x!==v):[...S.draft,v]; render(); }
+  else if (act === 'filter-apply') { const k=S.filterOpen; S[k]=filterOptions(k).every(x=>S.draft.includes(x))?null:[...S.draft];S.filterOpen='';S.draft=null;render(); }
+  else if (act === 'reset') { S.cats=null; S.types=null; S.filterOpen='';S.draft=null;S.showPast=false; render(); }
   else if (act === 'past') { S.showPast = !S.showPast; render(); }
   else if (act === 'reload') load();
   else if (act === 'open') openDetail(+b.dataset.row);
