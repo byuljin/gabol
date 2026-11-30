@@ -121,6 +121,8 @@ a{color:inherit;text-decoration:none}
 :root{--bg:#f4f5ef;--card:#fff;--card2:#f4f5ef;--panel:#fff;--text:#192b24;--muted:#56665e;--seg:#e4ebe4;--chip-border:#c8d4ca;--chip-text:#34473d;--active-bg:#225b43;--active-fg:#fff;--line:#dce4dc;--shadow:0 2px 8px #173b2410}
 @media(prefers-color-scheme:dark){:root{--bg:#111a16;--card:#1c2922;--card2:#23342a;--panel:#1c2922;--text:#f0f5ef;--muted:#b1c2b6;--seg:#293c30;--chip-border:#47604e;--chip-text:#e0eae0;--active-bg:#b9e3c5;--active-fg:#142b1e;--line:#35483b;--shadow:none}}
 .app,.detail-in{max-width:820px}.top{padding:24px 16px 12px;gap:14px}.head h1{font-size:32px;letter-spacing:-1.5px}.tiles{gap:8px}.tile{border:1px solid var(--line);border-radius:14px;box-shadow:none}.tile b{font-size:26px}.filters{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:16px}.filter-head,.filter-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.filter-head b{font-size:17px}.reset{border:0;background:none;color:var(--muted);font-size:13px;padding:8px}.filter-label{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:baseline;gap:8px}.filter-label small{font-size:11px;color:var(--muted);font-weight:400}.chips{margin:0;padding:0;flex-wrap:wrap;overflow:visible;gap:6px}.chip{border:1px solid var(--chip-border);box-shadow:none;border-radius:9px;font-size:13px;min-height:40px;padding:8px 11px;background:var(--card)}.chip.on{border-color:var(--active-bg)}.filter-foot{border-top:1px solid var(--line);padding-top:12px;font-size:14px}.list{padding:2px 16px 28px;gap:10px}.card{border:1px solid var(--line);align-items:flex-start;padding:16px;box-shadow:none}.name{font-size:17px;white-space:normal;overflow-wrap:anywhere;line-height:1.45}.meta{font-size:13px;white-space:normal;line-height:1.5}.badge{width:55px;height:55px}.cat,.type,.st{font-size:12px}.card-body{gap:7px}.head-right{flex-shrink:0}button:focus-visible,a:focus-visible{outline:3px solid #ca943f;outline-offset:2px}
+/* Saved event view */
+.interest-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px}.interest-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font-size:14px;font-weight:600}.interest-tabs button.on{background:var(--active-bg);color:#fff;border-color:var(--active-bg)}.interest-count{font-size:12px;font-variant-numeric:tabular-nums}.interest-tabs button:focus-visible{outline:2px solid var(--active-bg);outline-offset:2px}
 /* Compact dropdown filters */
 .compact-filters{display:grid;gap:8px}.filter-toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filter-toggle{display:flex;align-items:center;gap:7px;min-height:46px;padding:10px 12px;border:1px solid var(--chip-border);border-radius:10px;background:var(--card);color:var(--text);font-size:13px;text-align:left}.filter-toggle strong{margin-left:auto;color:var(--active-bg);font-size:12px;white-space:nowrap}.filter-dropdown{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}.filter-options{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.filter-option{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left;min-height:42px;padding:8px 4px;border:0;background:transparent;color:var(--text);font-size:13px;font-weight:400;text-decoration:none}.filter-option span:last-child{min-width:14px;text-align:center}.filter-option.selected,.past-toggle.selected{color:var(--active-bg);font-weight:700}.filter-option.all{border-bottom:1px solid var(--line);font-weight:700}.filter-apply{border:0;border-radius:9px;background:var(--active-bg);color:var(--active-fg);font-weight:700;min-height:42px}.compact-filters .filter-foot{border:0;padding:0 2px;font-size:12px;color:var(--muted)}.filter-actions{display:flex;align-items:center;gap:6px}.past-toggle{border:0;background:none;color:var(--muted);padding:8px 2px;font-size:12px}.compact-filters .reset{font-size:12px;padding:8px 4px}
 /* Leading checkmarks and visible option outlines */
@@ -154,7 +156,7 @@ const STATUS = {
   '방문 예정':['#1565C0','#FFFFFF'],'다녀옴':['#616161','#FFFFFF'],'제외':['#BDBDBD','#212121']
 };
 const WD = '일월화수목금토';
-const S = { events: [], view: 'list', cats: null, types: null, regions: ['서울'], filterOpen: '', draft: null, showPast: false, month: null, sel: null, detail: null, loading: true, error: '' };
+const S = { events: [], view: 'list', cats: null, types: null, regions: ['서울'], favoriteOnly: false, savedFilters: null, filterOpen: '', draft: null, showPast: false, month: null, sel: null, detail: null, loading: true, error: '' };
 
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -202,9 +204,21 @@ function eventRegion(e){
  const aliases=[['서울',/서울|코엑스|세텍|SETEC|aT센터|양재|DDP|동대문디자인플라자/i],['경기',/경기|고양|킨텍스|KINTEX|수원|성남|용인|부천|파주|안양|화성|광명|일산/i],['인천',/인천|송도/],['부산',/부산|벡스코|BEXCO/i],['대구',/대구|엑스코|EXCO/i],['대전',/대전/],['광주',/광주광역|김대중컨벤션/],['울산',/울산/],['세종',/세종시|세종특별/],['강원',/강원|춘천|원주|강릉/],['충북',/충북|충청북|청주|충주/],['충남',/충남|충청남|천안|아산/],['전북',/전북|전라북|전주|익산/],['전남',/전남|전라남|여수|순천|목포/],['경북',/경북|경상북|경주|포항|구미/],['경남',/경남|경상남|창원|김해|진주/],['제주',/제주/]];
  return aliases.find(([k,re])=>re.test(p))?.[0]||'지역 미확인';
 }
+const FAVORITE_STATUSES = new Set(['관심 있음','신청 완료','방문 예정']);
+const isFavorite = e => FAVORITE_STATUSES.has(e.status);
 function filtered() {
-  return S.events.filter((e) => matches(e) && (S.regions===null||S.regions.includes(eventRegion(e))) && (S.showPast || !e._ended))
-    .sort((a, b) => (a._ended - b._ended) || ((a._s || 9e15) - (b._s || 9e15)));
+  return S.events.filter(e => (!S.favoriteOnly || isFavorite(e)) && matches(e) && (S.regions===null||S.regions.includes(eventRegion(e))) && (S.showPast || !e._ended))
+    .sort((a, b) => (Number(!!a._ended)-Number(!!b._ended)) || (Number(isFavorite(b))-Number(isFavorite(a))) || ((a._s || 9e15) - (b._s || 9e15)));
+}
+function setFavoriteMode(on) {
+  if (on === S.favoriteOnly) return;
+  if (on) {
+    S.savedFilters = { cats:S.cats, types:S.types, regions:S.regions, showPast:S.showPast };
+    S.cats=null; S.types=null; S.regions=null; S.showPast=false;
+  } else if (S.savedFilters) {
+    Object.assign(S,S.savedFilters); S.savedFilters=null;
+  }
+  S.favoriteOnly=on; S.filterOpen=''; S.draft=null;
 }
 
 function catChip(e) { return e.category ? `<span class="cat" style="background:${CATS[e.category] || '#546E7A'}">${esc(e.category)}</span>` : ''; }
@@ -242,7 +256,8 @@ function chipsRow() {
  return `<button class="filter-toggle" data-act="filter-open" data-v="${k}" aria-expanded="${open}"><span>${label}</span><strong>${chosen===null||chosen.length===opts.length?'전체':k==='regions'&&chosen.length===1?esc(chosen[0]):chosen.length+'개 선택'}</strong><span aria-hidden="true">${open?'⌃':'⌄'}</span></button>`;};
  const k=S.filterOpen, opts=k?filterOptions(k):[], chosen=S.draft||[], all=opts.every(x=>chosen.includes(x));
  const panel=k?`<div class="filter-dropdown"><button class="filter-option all ${all?'selected':''}" data-act="filter-all" role="checkbox" aria-checked="${all?'true':chosen.length?'mixed':'false'}"><span>전체 선택</span><span>${all?'✓':chosen.length?'−':''}</span></button><div class="filter-options">${opts.map(x=>`<button class="filter-option ${chosen.includes(x)?'selected':''}" data-act="filter-item" data-v="${esc(x)}" role="checkbox" aria-checked="${chosen.includes(x)}"><span>${esc(x)}</span><span>${chosen.includes(x)?'✓':''}</span></button>`).join('')}</div><button class="filter-apply" data-act="filter-apply">선택 적용</button></div>`:'';
- return `<section class="compact-filters"><div class="filter-toggles">${group('관심 분야','cats')}${group('행사 유형','types')}${group('개최 지역','regions')}</div>${panel}<div class="filter-foot"><span>검색 결과 <b>${filtered().length}</b>건</span><div class="filter-actions"><button class="reset" data-act="reset">초기화</button><button class="past-toggle ${S.showPast?'selected':''}" aria-pressed="${S.showPast}" data-act="past">${S.showPast?'✓ ':''}지난 행사</button></div></div></section>`;
+ const favoriteCount=S.events.filter(e=>isFavorite(e)&&!e._ended).length;
+ return `<section class="compact-filters"><div class="interest-tabs" role="group" aria-label="관심 행사 보기"><button class="${S.favoriteOnly?'':'on'}" data-act="favorite-mode" data-v="all" aria-pressed="${!S.favoriteOnly}">전체 행사</button><button class="${S.favoriteOnly?'on':''}" data-act="favorite-mode" data-v="favorites" aria-pressed="${S.favoriteOnly}">★ 내 관심 행사 <span class="interest-count">${favoriteCount}</span></button></div><div class="filter-toggles">${group('관심 분야','cats')}${group('행사 유형','types')}${group('개최 지역','regions')}</div>${panel}<div class="filter-foot"><span>검색 결과 <b>${filtered().length}</b>건</span><div class="filter-actions"><button class="reset" data-act="reset">초기화</button><button class="past-toggle ${S.showPast?'selected':''}" aria-pressed="${S.showPast}" data-act="past">${S.showPast?'✓ ':''}지난 행사</button></div></div></section>`;
 }
 
 function eventContent(e, isDl=false) {
@@ -270,7 +285,7 @@ function renderList() {
     <div class="list">${list.length ? list.map((e) => `
       <button class="card ${e._dim?'dim':''}" data-act="open" data-row="${e.row}">
         <div class="card-body event-body">${eventContent(e)}</div>
-      </button>`).join('') : `<div class="empty">${S.loading ? '불러오는 중…' : S.error ? esc(S.error) : '표시할 행사가 없어요.'}</div>`}
+      </button>`).join('') : `<div class="empty">${S.loading ? '불러오는 중…' : S.error ? esc(S.error) : S.favoriteOnly ? '조건에 맞는 관심 행사가 없어요. 행사 상세에서 관심 있음, 신청 완료 또는 방문 예정으로 표시해 보세요.' : '표시할 행사가 없어요.'}</div>`}
     </div>`;
 }
 
@@ -371,11 +386,12 @@ $app.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, v = b.dataset.v;
   if (act === 'view') { S.view = v; render(); }
+  else if (act === 'favorite-mode') { setFavoriteMode(v==='favorites'); render(); }
   else if (act === 'filter-open') { if(S.filterOpen===v){S.filterOpen='';S.draft=null;}else{S.filterOpen=v;S.draft=[...(S[v]===null?filterOptions(v):S[v])];} render(); }
   else if (act === 'filter-all') { const opts=filterOptions(S.filterOpen); S.draft=opts.every(x=>S.draft.includes(x))?[]:opts; render(); }
   else if (act === 'filter-item') { S.draft=S.draft.includes(v)?S.draft.filter(x=>x!==v):[...S.draft,v]; render(); }
   else if (act === 'filter-apply') { const k=S.filterOpen; S[k]=filterOptions(k).every(x=>S.draft.includes(x))?null:[...S.draft];S.filterOpen='';S.draft=null;render(); }
-  else if (act === 'reset') { S.cats=null; S.types=null; S.regions=['서울']; S.filterOpen='';S.draft=null;S.showPast=false; render(); }
+  else if (act === 'reset') { S.cats=null; S.types=null; S.regions=S.favoriteOnly?null:['서울']; S.filterOpen='';S.draft=null;S.showPast=false; render(); }
   else if (act === 'past') { S.showPast = !S.showPast; render(); }
   else if (act === 'reload') load();
   else if (act === 'open') openDetail(+b.dataset.row);
