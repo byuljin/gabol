@@ -128,6 +128,7 @@ a{color:inherit;text-decoration:none}
 /* Selected filter contrast */
 .filter-option.selected{background:#C9DFCF;color:#225B43;border-color:#729D80}
 @media(prefers-color-scheme:dark){.filter-option.selected{background:#34563F;color:#D6F1DC;border-color:#729D80}}
+.card:has(.event-body){display:block;text-align:left;padding:14px}.event-body{display:grid;gap:8px;width:100%;min-width:0}.event-heading{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}.event-heading .name{font-size:19px;font-weight:750;line-height:1.35;white-space:normal;overflow-wrap:anywhere;flex:1}.event-dd{flex:none;border-radius:7px;padding:5px 7px;font-size:12px;font-weight:700}.event-place{font-size:15px;font-weight:650;color:#39815C;line-height:1.4}.event-facts{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.event-dates,.event-fee{display:grid;gap:4px;font-size:13px;color:var(--muted);line-height:1.5}.event-dates{flex:1;min-width:0}.event-fee{text-align:right;max-width:46%;overflow-wrap:anywhere}.event-fee strong{font-size:15px;color:var(--text)}.event-deadline{font-size:12px;font-weight:650;color:var(--text)}.event-tags{border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap}.event-ticket{font-size:13px;font-weight:650;color:#39815C}.event-mini{display:block;width:100%;text-align:left;padding:12px}.event-mini .name{font-size:16px}.event-detail-head .name{font-size:23px}@media(prefers-color-scheme:dark){.event-place,.event-ticket{color:#9BC9AA}}
 </style>
 </head>
 <body>
@@ -234,6 +235,16 @@ function chipsRow() {
  return `<section class="compact-filters"><div class="filter-toggles">${group('관심 분야','cats')}${group('행사 유형','types')}</div>${panel}<div class="filter-foot"><span>검색 결과 <b>${filtered().length}</b>건</span><div class="filter-actions"><button class="reset" data-act="reset">초기화</button><button class="past-toggle ${S.showPast?'selected':''}" aria-pressed="${S.showPast}" data-act="past">${S.showPast?'✓ ':''}지난 행사</button></div></div></section>`;
 }
 
+function eventContent(e, isDl=false) {
+ const fee=String(e.fee||'').trim(), paid=/유료|[0-9][0-9,.]*\s*원/.test(fee), free=/무료/.test(fee);
+ const feeLabel=paid&&free?'관람료':paid?'유료':free?'무료':'관람료';
+ const feeValue=fee.replace(/^유료\s*[:：]?\s*/, '')||'미정';
+ return `<div class="event-heading"><span class="name">${esc(e.name)}</span><span class="event-dd lv-${isDl?'orange':e._dd.lv}">${isDl?'마감':esc(e._dd.label)}</span></div>
+ <span class="event-place">⌖ ${esc(e.place||'장소 확인 필요')}</span>
+ <div class="event-facts"><div class="event-dates"><span>▣ ${esc(e._range||'일정 미정')}</span>${e.hours||e.openingHours?`<span>◷ ${esc(e.hours||e.openingHours)}</span>`:''}${e.deadline?`<span class="event-deadline">사전등록 마감 · ${esc(e.deadline)}</span>`:''}</div><div class="event-fee"><small>${feeLabel}</small><strong>${esc(feeValue==='무료'?'0원':feeValue)}</strong>${e.advanceFee?`<small>사전등록 ${esc(e.advanceFee)}</small>`:''}</div></div>
+ ${e.combinedTicket?`<span class="event-ticket">통합 입장권 · ${esc(e.combinedTicket)}</span>`:''}
+ <div class="tagrow event-tags">${catChip(e)}${typeChip(e)}${statusPill(e)}</div>`;
+}
 function renderList() {
   const live = S.events.filter((e) => !e._ended);
   const week = live.filter((e) => e._s && days(e._s, today) <= 6).length;
@@ -248,12 +259,7 @@ function renderList() {
     </div>${chipsRow()}</div>
     <div class="list">${list.length ? list.map((e) => `
       <button class="card ${e._dim?'dim':''}" data-act="open" data-row="${e.row}">
-        <div class="badge lv-${e._dd.lv} ${e._dd.sm?'sm':''}">${esc(e._dd.label)}</div>
-        <div class="card-body">
-          <div class="tagrow">${catChip(e)}${typeChip(e)}${statusPill(e)}</div>
-          <span class="name">${esc(e.name)}</span>
-          <span class="meta">${esc([e._range, e.place, e.fee].filter(Boolean).join(' · '))}</span>
-        </div>
+        <div class="card-body event-body">${eventContent(e)}</div>
       </button>`).join('') : `<div class="empty">${S.loading ? '불러오는 중…' : S.error ? esc(S.error) : '표시할 행사가 없어요.'}</div>`}
     </div>`;
 }
@@ -282,10 +288,7 @@ function renderCal() {
   const [sy, sm, sd] = S.sel.split('-').map(Number), selD = new Date(sy, sm - 1, sd);
   const dayEvs = evs.filter((e) => e._s && selD >= e._s && selD <= e._e);
   const dlEvs = evs.filter((e) => e._dl && +e._dl === +selD && !dayEvs.includes(e));
-  const mini = (e, isDl) => `<button class="mini" data-act="open" data-row="${e.row}">
-      <span class="bar" style="background:${CATS[e.category] || '#546E7A'}"></span>
-      <span class="body"><span class="name" style="font-size:14px">${esc(e.name)}</span><span class="meta">${isDl ? '신청 마감일 · ' + esc(e.deadline) : esc([e._range, e.place, e.fee].filter(Boolean).join(' · '))}</span></span>
-      <span class="pill lv-${isDl ? 'orange' : e._dd.lv}">${isDl ? '마감' : esc(e._dd.label)}</span></button>`;
+  const mini = (e, isDl) => `<button class="mini event-mini" data-act="open" data-row="${e.row}"><div class="event-body">${eventContent(e,isDl)}</div></button>`;
   const usedCats = [...new Set(evs.map((e) => e.category).filter(Boolean))];
   return `<div class="top">${header()}${chipsRow()}</div>
     <div class="monthbar">
@@ -310,7 +313,7 @@ function renderDetail(e) {
   return `<div class="detail" role="dialog" aria-modal="true" aria-label="${esc(e.name)}"><div class="detail-in">
     <div class="d-top"><button class="icon-btn" style="background:none" data-act="close" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button></div>
     <div class="d-main">
-      <div class="sec" style="gap:10px"><div class="tagrow">${catChip(e)}${typeChip(e, true)}</div><h2>${esc(e.name)}</h2><div class="d-badges">${badges.join('')}</div></div>
+      <div class="sec event-detail-head">${eventContent(e)}<div class="d-badges">${badges.join('')}</div></div>
       <div class="info">${row('날짜', e._s ? e._range : '')}${row('장소', e.place)}${row('주최처', e.host)}${row('관람료', e.fee)}${row('사전등록', e.deadline)}</div>
       ${e.reason ? `<div class="sec"><span>추천 이유</span><p>${esc(e.reason)}</p></div>` : ''}
       ${tags.length ? `<div class="sec"><span>태그</span><div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}
