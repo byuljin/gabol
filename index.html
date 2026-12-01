@@ -296,7 +296,13 @@ function chipsRow() {
 // Event-specific verified poster URLs; match both name and opening date.
 const POSTER_SOURCES = [
  {name:'2026 홈테이블데코페어', start:'2026-12-17', url:'https://www.coex.co.kr/wp-content/uploads/2026/01/HT_%ED%8F%AC%EC%8A%A4%ED%84%B0_2026_%EC%A0%95%EC%82%AC%EA%B0%81%ED%98%95.png'},
- {name:'서울일러스트레이션페어 V.22', start:'2026-12-24', url:'https://cdn.ocreo.click/uploads/e0/e06b1d08-7889-4c27-bf63-e8c73b304893.webp'}
+ {name:'서울일러스트레이션페어 V.22', start:'2026-12-24', url:'https://cdn.ocreo.click/uploads/e0/e06b1d08-7889-4c27-bf63-e8c73b304893.webp'},
+ {"name":"2026 K-핸드메이드페어","start":"2026-12-17","url":"https://www.coex.co.kr/wp-content/uploads/2025/03/K-%ED%95%B8%EB%93%9C%EB%A9%94%EC%9D%B4%EB%93%9C%ED%8E%98%EC%96%B4-2026-%EC%97%A0%EB%B8%94%EB%A0%98%EA%B5%AD%EB%AC%B8-%EC%B5%9C%EC%8A%AC%EA%B8%B0.jpg"},
+ {"name":"제11회 대한민국 소프트웨어 대전 소프트웨이브 2026","start":"2026-12-02","url":"https://k-softwave.com/img/og.jpg"},
+ {"name":"서울공예박물관 《漆-옻나무에서 칠기로》","start":"2025-06-27","url":"https://www.handmk.com/news/photo/202506/31116_76582_1638.png"},
+ {"name":"2026 부산핸드메이드페어 윈터","start":"2026-12-11","url":"https://d2v5p8jgjm0j1e.cloudfront.net/613036a6ce1797564bcfb042/20260109-00h/19m54s/crop.jpg"},
+ {"name":"컴업(COMEUP) 2026","start":"2026-12-09","url":"https://img.etoday.co.kr/pto_db/2026/09/20260922100739_2391860_1200_800.jpg"},
+ {"name":"2026 서울아트쇼","start":"2026-12-23","url":"https://www.coex.co.kr/wp-content/uploads/2026/01/%EC%84%9C%EC%9A%B8%EC%95%84%ED%8A%B8%EC%87%BC_%EC%A0%95%EC%82%AC%EA%B0%81%ED%98%95-SEOUL-ART-SHOW.jpg"}
 ];
 const posterKey = s => String(s||'').toLowerCase().replace(/[\s·.\-]/g,'');
 const failedPosters = new Set();
@@ -311,7 +317,7 @@ function posterMarkup(e, detail=false) {
  const src=posterUrl(e), color=CATS[e.category]||'#546E7A';
  return `<div class="event-poster ${src?'has-poster':'no-poster'} ${detail?'detail-poster':''}" style="--poster-accent:${color}">
  <div class="poster-fallback"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span>${esc(e.type||'행사')}</span><small>포스터 미등록</small></div>
- ${src?`<img class="poster-img" src="${esc(src)}" alt="${esc(e.name)} 공식 포스터" loading="${detail?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:''}
+ ${src?`<img class="poster-img" src="${esc(src)}" alt="${esc(e.name)} 행사 홍보 이미지" loading="${detail?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:''}
  </div>`;
 }
 function quickInterest(e){
