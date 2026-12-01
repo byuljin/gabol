@@ -140,6 +140,31 @@ a{color:inherit;text-decoration:none}
 .compact-list{gap:8px}.compact-card{flex-direction:row;align-items:center;padding:12px;gap:8px}.compact-open{flex:1;display:grid;gap:5px}.compact-heading{display:flex;align-items:flex-start;gap:8px}.compact-heading .name{font-size:15px;line-height:1.4;overflow-wrap:anywhere}.compact-meta{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}.compact-action .quick-interest{padding:7px;min-width:66px;font-size:11px}.compact-card .tagrow{gap:4px}.compact-card .cat,.compact-card .type,.compact-card .st{font-size:10px}
 @media(min-width:640px){.poster-list{grid-template-columns:repeat(2,minmax(0,1fr))}.event-poster{height:220px}.event-poster.no-poster{height:86px}.detail-poster{height:360px}}
 @media(max-width:360px){.event-poster.has-poster{height:180px}.poster-body{padding:12px}.poster-body .event-heading .name{font-size:16px}.list-toolbar{padding-left:12px;padding-right:12px}.view-switch button{padding:7px}.compact-card{padding:10px}.compact-action .quick-interest{min-width:48px;font-size:10px}}
+/* Approved A design: small portrait poster on the left, readable details on the right */
+.poster-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.horizontal-card{position:relative;border-radius:15px;box-shadow:none}
+.horizontal-card .horizontal-open{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:start;gap:12px;padding:15px 14px 14px;flex:1}
+.horizontal-card .event-poster{width:96px;height:128px;aspect-ratio:3/4;border:0;border-radius:12px;align-self:start;overflow:hidden;background:var(--card2)}
+.horizontal-card .poster-img{object-fit:contain;object-position:center;background:var(--card2)}
+.horizontal-card .no-poster{border:1px solid var(--line);border-top:3px solid var(--poster-accent)}
+.horizontal-card .poster-fallback{display:flex;flex-direction:column;gap:6px;padding:7px;font-size:10px;line-height:1.4}
+.horizontal-card .poster-fallback small{font-size:9px;flex-basis:auto}
+.horizontal-card .poster-fallback svg{width:23px;height:23px}
+.horizontal-info{display:grid;gap:7px;min-width:0;text-align:left;padding-top:1px}
+.horizontal-status{display:flex;align-items:center;gap:5px;min-height:20px;padding-right:28px;flex-wrap:wrap}
+.horizontal-dd{display:inline-block;background:transparent;color:var(--muted);padding:0;font-size:12px;font-weight:600;line-height:1.5}
+.horizontal-dd.lv-red{color:var(--red)}.horizontal-dd.lv-orange{color:#ad6b15}.horizontal-dd.lv-ended{color:var(--muted)}
+.horizontal-status .st{font-size:10px;padding:2px 5px}
+.horizontal-info h3{font-size:15px;line-height:1.5;letter-spacing:-.15px;overflow-wrap:anywhere;margin:0;font-weight:700;color:var(--text)}
+.horizontal-category{font-size:11px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.horizontal-meta{display:flex;align-items:flex-start;gap:5px;font-size:12px;line-height:1.55;color:var(--text);overflow-wrap:anywhere}.horizontal-meta svg{flex:none;margin-top:3px;color:var(--muted)}.horizontal-meta span{min-width:0}
+.horizontal-fee{font-size:12px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}.horizontal-fee strong{font-weight:600}.horizontal-fee small{display:block;font-size:11px;color:var(--muted)}
+.horizontal-star{position:absolute;right:10px;top:9px;z-index:1}.horizontal-star .quick-interest{border:0;background:transparent;min-width:32px;min-height:32px;padding:6px;font-size:0;gap:0;border-radius:8px}.horizontal-star .quick-interest span{font-size:22px;line-height:1;color:var(--muted)}.horizontal-star .quick-interest.is-saved span{color:#b38025}.horizontal-star .quick-interest.is-saved{background:transparent}
+.horizontal-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:43px;padding:10px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.4}
+.registration-note{flex:1;min-width:0;overflow-wrap:anywhere}.registration-note.urgent{color:var(--red)}.horizontal-links{display:flex;flex:none;align-items:center;gap:10px}.horizontal-links button,.horizontal-links a{border:0;padding:0;background:transparent;color:var(--muted);font-size:11px;white-space:nowrap}.horizontal-links a{color:var(--active-bg);font-weight:600}
+@media(min-width:760px){.poster-list{grid-template-columns:repeat(2,minmax(0,1fr))}.horizontal-card .horizontal-open{grid-template-columns:96px minmax(0,1fr)}}
+@media(max-width:360px){.horizontal-card .horizontal-open{grid-template-columns:82px minmax(0,1fr);gap:10px;padding:12px}.horizontal-card .event-poster{width:82px;height:110px}.horizontal-info h3{font-size:14px}.horizontal-footer{padding:9px 12px}.horizontal-links{gap:7px}}
+@media(prefers-color-scheme:dark){.horizontal-dd.lv-orange{color:#ffbc65}.horizontal-dd.lv-red,.registration-note.urgent{color:#ff9b95}}
 </style>
 <link rel="icon" type="image/svg+xml" href="./app-icon.svg">
 <link rel="apple-touch-icon" href="./app-icon.svg">
@@ -296,9 +321,20 @@ function quickInterest(e){
 function cardLinks(e){
  return `<div class="card-links">${isUrl(e.officialUrl)?`<a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">공식 안내 ↗</a>`:''}${isUrl(e.applyUrl)?`<a class="apply-link" href="${esc(e.applyUrl)}" target="_blank" rel="noopener noreferrer">신청·예매 ↗</a>`:''}<button data-act="open" data-row="${e.row}">상세 보기 ›</button></div>`;
 }
+function horizontalCardContent(e) {
+ const fee=String(e.fee||'').trim().replace(/^유료\s*[:：]?\s*/,'');
+ const deadline=String(e.deadline||'').trim();
+ const icon=(kind)=>kind==='date'?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>':'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+ return `<div class="horizontal-info"><div class="horizontal-status"><span class="horizontal-dd lv-${e._dd.lv}">${esc(e._dd.label)}</span>${statusPill(e)}</div><h3>${esc(e.name)}</h3><div class="horizontal-category">${esc([e.category,e.type?e.type.split('·')[0]:''].filter(Boolean).join(' · '))}</div><div class="horizontal-meta">${icon('date')}<span>${esc(e._range||'일정 미정')}</span></div><div class="horizontal-meta">${icon('place')}<span>${esc(e.place||'장소 확인 필요')}</span></div>${e.hours||e.openingHours?`<div class="horizontal-meta"><span>${esc(e.hours||e.openingHours)}</span></div>`:''}<div class="horizontal-fee">관람료 <strong>${esc(fee||'미확인')}</strong>${e.advanceFee?`<small>사전등록 ${esc(e.advanceFee)}</small>`:''}</div>${e.combinedTicket?`<div class="horizontal-meta">${esc(e.combinedTicket)}</div>`:''}</div>`;
+}
+function horizontalFooter(e) {
+ const deadline=String(e.deadline||'').trim();
+ const label=e._dlInfo?'사전등록 '+e._dlInfo.label+' · '+deadline:deadline&&!/미확인|미정|검증 필요|^-$/.test(deadline)?'사전등록 '+deadline:'사전등록 정보 미확인';
+ return `<div class="horizontal-footer"><span class="registration-note ${e._dlInfo?.lv==='red'?'urgent':''}">${esc(label)}</span><div class="horizontal-links">${isUrl(e.applyUrl)?`<a href="${esc(e.applyUrl)}" target="_blank" rel="noopener noreferrer">신청·예매</a>`:''}<button data-act="open" data-row="${e.row}">상세 보기 ›</button></div></div>`;
+}
 function listEventCard(e) {
  if(S.listStyle==='compact')return `<article class="event-card compact-card ${e._dim?'dim':''}"><button class="event-open compact-open" data-act="open" data-row="${e.row}"><div class="compact-heading"><span class="event-dd lv-${e._dd.lv}">${esc(e._dd.label)}</span><span class="name">${esc(e.name)}</span></div><span class="compact-meta">${esc(e._range)} · ${esc(e.place||'장소 확인 필요')}</span><span class="compact-meta">${esc(e.fee||'관람료 미확인')}</span><div class="tagrow">${catChip(e)}${typeChip(e)}${statusPill(e)}</div></button><div class="compact-action">${quickInterest(e)}</div></article>`;
- return `<article class="event-card poster-card ${e._dim?'dim':''}"><button class="event-open poster-open" data-act="open" data-row="${e.row}" aria-label="${esc(e.name)} 상세 보기">${posterMarkup(e)}<div class="event-body poster-body">${eventContent(e)}</div></button><div class="poster-actions">${quickInterest(e)}${cardLinks(e)}</div></article>`;
+ return `<article class="event-card poster-card horizontal-card ${e._dim?'dim':''}"><div class="horizontal-star">${quickInterest(e)}</div><button class="event-open poster-open horizontal-open" data-act="open" data-row="${e.row}" aria-label="${esc(e.name)} 상세 보기">${posterMarkup(e)}${horizontalCardContent(e)}</button>${horizontalFooter(e)}</article>`;
 }
 function eventContent(e, isDl=false) {
  const fee=String(e.fee||'').trim(), paid=/유료|[0-9][0-9,.]*\s*원/.test(fee), free=/무료/.test(fee);
